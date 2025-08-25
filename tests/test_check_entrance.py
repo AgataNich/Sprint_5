@@ -38,19 +38,22 @@ class TestCheckLoginVariants:
         assert driver.current_url == main_site
 
     # Проверка невозможности авотризации с неправильным логином или паролем
-    @pytest.mark.parametrize("wrong_field", ["email", "password"])
-    def test_unable_login_wrong_field(self, driver, wrong_field):
+    @pytest.mark.parametrize("field_locator, valid_value, invalid_value",
+    [
+        (Locators.field_email, Credential.email, Credential.email + "1"),
+        (Locators.field_password, Credential.password, Credential.password + "1"),
+    ])
+    def test_unable_login_wrong_field(self, driver, field_locator, valid_value, invalid_value):
         driver.get(login_site)
         finder = driver.find_element
 
-        # Ввод данных
-        if wrong_field != "email":
-            finder(*Locators.field_email).send_keys(Credential.email + '1')
-            finder(*Locators.field_password).send_keys(Credential.password)
+        # Заполняем email и пароль корректными данными
+        finder(*Locators.field_email).send_keys(Credential.email)
+        finder(*Locators.field_password).send_keys(Credential.password)
 
-        if wrong_field != "password":
-            finder(*Locators.field_email).send_keys(Credential.email)
-            finder(*Locators.field_password).send_keys(Credential.password+ '1')
+        # Перезаписываем одно поле некорректным значением
+        finder(*field_locator).clear()
+        finder(*field_locator).send_keys(invalid_value)
 
         # Проверка, что авторизация не прошла
         finder(*Locators.button_entrance).click()

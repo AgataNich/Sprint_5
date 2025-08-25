@@ -1,21 +1,11 @@
 import pytest
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import ElementClickInterceptedException, TimeoutException
 from locators import Locators
+from helper import safe_click
 
 
 class TestCheckSections:
-
-    def safe_click(self, driver, locator, timeout=10):
-        try:
-            # Ждём, пока элемент станет кликабельным
-            element = WebDriverWait(driver, timeout).until(EC.element_to_be_clickable(locator))
-            element.click()
-        except (ElementClickInterceptedException, TimeoutException):
-            # Если не вышло — пробуем JS-клик
-            element = WebDriverWait(driver, timeout).until(EC.visibility_of_element_located(locator))
-            driver.execute_script("arguments[0].click();", element)
 
     @pytest.mark.parametrize(
         "click_locator, expected_text",
@@ -29,7 +19,7 @@ class TestCheckSections:
         driver = start_from_login_page
 
         # Клик по вкладке
-        self.safe_click(driver, click_locator)
+        safe_click(driver, click_locator)
 
         # Проверка, что раздел открылся
         new_element = WebDriverWait(driver, 10).until(EC.presence_of_element_located(Locators.active_section))

@@ -52,26 +52,21 @@ class TestCheckRegistration:
         assert error_element.is_displayed()
 
     # Проверка обязательных полей: имя, email, пароль
-    @pytest.mark.parametrize("field_to_skip", ["name", "email", "password"])
-    def test_registration_required_fields(self, driver, field_to_skip):
+    @pytest.mark.parametrize("field_locator",
+                             [Locators.field_name, Locators.field_email, Locators.field_password])
+    def test_registration_required_fields(self, driver, field_locator):
         driver.get(register_site)
+        finder = driver.find_element
 
-        email = faker.email()
-        password = faker.password()
+        # Заполняем поля
+        finder(*Locators.field_name).send_keys(Credential.name)
+        finder(*Locators.field_email).send_keys(Credential.email)
+        finder(*Locators.field_password).send_keys(Credential.password)
 
-        if field_to_skip != "name":
-            WebDriverWait(driver, 5).until(EC.visibility_of_element_located(Locators.field_name)).send_keys(
-                Credential.name)
-
-        if field_to_skip != "email":
-            WebDriverWait(driver, 5).until(EC.visibility_of_element_located(Locators.field_email)).send_keys(email)
-
-        if field_to_skip != "password":
-            WebDriverWait(driver, 5).until(EC.visibility_of_element_located(Locators.field_password)).send_keys(
-                password)
-
-        WebDriverWait(driver, 5).until(EC.element_to_be_clickable(Locators.button_login)).click()
+        # Очищаем обязательное поле
+        finder(*field_locator).clear()
 
         # Проверяем, что регистрация не прошла
+        finder(*Locators.button_login).click()
         assert driver.current_url == register_site
 
